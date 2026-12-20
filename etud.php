@@ -4,7 +4,7 @@ require_once 'datas.php';
 
 if (isset($_POST["ajoutetud"])) {
 
-$nom = trim($_POST["nom"]);
+    $nom = trim($_POST["nom"]);
     $prenom = trim($_POST["prenom"]);
     $email = trim($_POST["email"]);
 
@@ -14,45 +14,44 @@ $nom = trim($_POST["nom"]);
 
     $erreurs = [];
 
-    if(preg_match($regexnom ,$nom)){
+    if (preg_match($regexnom, $nom)) {
         echo "Nom valide";
-    }else {
-         $erreurs[] = "Nom invalide";
-    }
-    
-    if (preg_match($regexprenom ,$prenom)){
-        echo "Prenom valide";
     } else {
-         $erreurs[] = "Prenom invalide";
-    }
-    
-    if(preg_match($regexemail ,$email)){
-        echo"Email valide";
-    } else {
-         $erreurs[] = "email invalide";
+        $erreurs[] = "invalide! veuillez saisir un nom valide";
     }
 
-    if(!empty($erreurs)){
+    if (preg_match($regexprenom, $prenom)) {
+        echo "Prenom valide";
+    } else {
+        $erreurs[] = "invalide! veuillez saisir un prenom valide";
+    }
+
+    if (preg_match($regexemail, $email)) {
+        echo "Email valide";
+    } else {
+        $erreurs[] = "invalide! veuillez saisir une email valide";
+    }
+
+    if (!empty($erreurs)) {
 
         $_SESSION["erreurs"] = $erreurs;
 
         header("Location: ajoutetud.php");
-    exit();
-
+        exit();
     } else {
 
-            $newetudiant = [
-        "id" => count($_SESSION["etudiants"]) + 1,
-        "nom" => $nom,
-        "prenom" => $prenom,
-        "email" => $email,
+        $newetudiant = [
+            "id" => count($_SESSION["etudiants"]) + 1,
+            "nom" => $nom,
+            "prenom" => $prenom,
+            "email" => $email,
 
-    ];
+        ];
 
-    $_SESSION["etudiants"][] = $newetudiant;
+        $_SESSION["etudiants"][] = $newetudiant;
 
-    header("Location: etud.php");
-    exit();
+        header("Location: etud.php");
+        exit();
     }
 }
 ?>

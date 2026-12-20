@@ -21,17 +21,17 @@
                     Etudiants
                 </a>
 
-                <a href="etud.php"
+                <a href="classe.php"
                     class="px-4 py-1 font-semibold text-white text-sm font-medium transition-colors ">
                     Classes
                 </a>
 
-                <a href="etud.php"
+                <a href="filiere.php"
                     class="px-4 py-1 font-semibold text-white text-sm font-medium transition-colors ">
                     Filières
                 </a>
 
-                <a href="etud.php"
+                <a href="niveaux.php"
                     class="px-4 py-1 font-semibold text-white text-sm font-medium transition-colors ">
                     Niveaux
                 </a>
