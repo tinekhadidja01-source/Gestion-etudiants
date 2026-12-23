@@ -2,53 +2,74 @@
 require_once 'datas.php';
 
 
-if (isset($_POST["ajoutetud"])) {
+if (isset($_POST["ajoutclasse"])) {
 
+    $code = trim($_POST["code"]);
     $nom = trim($_POST["nom"]);
-    $prenom = trim($_POST["prenom"]);
-    $email = trim($_POST["email"]);
+    $capacite = trim($_POST["capacite"]);
+    $code_filiere = trim($_POST["code_filiere"]);
+    $code_niveau = trim($_POST["code_niveau"]);
 
-    $regexnom = "/^[a-zA-Z\sÀ-ÿ-]{2,30}$/u";
-    $regexprenom = "/^[a-zA-Z\sÀ-ÿ-]{2,30}$/u";
-    $regexemail = "/^[a-z0-9._ %+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i";
+
+    $regexnom = "/^[a-zA-Z0-9\sÀ-ÿ-]{2,30}$/u";
+    $regexcode = "/^[A-Z0-9-]{2,30}$/u";
+    $regexcapacite = "/^[0-9]+$/";
 
     $erreurs = [];
 
     if (preg_match($regexnom, $nom)) {
-        echo "Nom valide";
+        // Nom valide
     } else {
         $erreurs[] = "invalide! veuillez saisir un nom valide";
     }
 
-    if (preg_match($regexprenom, $prenom)) {
-        echo "Prenom valide";
+    if (preg_match($regexcode, $code)) {
+                foreach ($_SESSION["classes"] as $c) {
+        if ($c["code"] == $code) {
+            $erreurs[] = "Ce code de classe existe déjà.";
+            break;
+        }
+    }
     } else {
-        $erreurs[] = "invalide! veuillez saisir un prenom valide";
+        $erreurs[] = "invalide! veuillez saisir un code valide";
     }
 
-    if (preg_match($regexemail, $email)) {
-        echo "Email valide";
+    if (preg_match($regexcapacite, $capacite)) {
+        // capacite valide
     } else {
-        $erreurs[] = "invalide! veuillez saisir une email valide";
+        $erreurs[] = "invalide! veuillez saisir une capacite valide";
+    }
+
+
+
+
+    if (empty($code_filiere)) {
+        $erreurs[] = "Veuillez choisir une filière";
+    }
+
+    if (empty($code_niveau)) {
+        $erreurs[] = "Veuillez choisir un niveau";
     }
 
     if (!empty($erreurs)) {
 
         $_SESSION["erreurs"] = $erreurs;
 
-        header("Location: ajoutetud.php");
+        header("Location: ajoutclasse.php");
         exit();
     } else {
 
-        $newetudiant = [
-            "id" => count($_SESSION["etudiants"]) + 1,
+        $newclasse = [
+
+            "code" => $code,
             "nom" => $nom,
-            "prenom" => $prenom,
-            "email" => $email,
+            "capacite" => $capacite,
+            "code_filiere" => $code_filiere,
+            "code_niveau" => $code_niveau,
 
         ];
 
-        $_SESSION["etudiants"][] = $newetudiant;
+        $_SESSION["classes"][] = $newclasse;
 
         header("Location: classe.php");
         exit();
@@ -62,7 +83,7 @@ if (isset($_POST["ajoutetud"])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste des etudiants</title>
+    <title>Liste des Classes</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -95,6 +116,68 @@ if (isset($_POST["ajoutetud"])) {
                     <span class="hidden lg:block">Ajouter une classe</span>
                 </button>
             </a>
+        </div>
+
+
+        <div class=" grid grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4 gap-4 my-8">
+            <?php foreach ($_SESSION["classes"] as $c): ?>
+
+                <?php
+                // Recherche du nom de la filiere
+                $nomFiliere = "filiere inconnue";
+
+                foreach ($_SESSION["filieres"] as $f) {
+                    if ($c["code_filiere"] == $f["code"]) {
+                        $nomFiliere = $f["nom"];
+                        break;
+                    }
+                }
+
+
+                // Recherche du libelle du niveau
+                $libelleNiveau = "niveau inconnue";
+
+                foreach ($_SESSION["niveaux"] as $n) {
+                    if ($c["code_niveau"] == $n["code"]) {
+                        $libelleNiveau = $n["libelle"];
+                        break;
+                    }
+                }
+                ?>
+                <div class="bg-white rounded-2xl  p-6 shadow-sm border border-pink-300 transition-all duration-200 relative hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                    <!-- code de la classe -->
+                    <span class="absolute top-5 right-5 bg-indigo-50 text-pink-600 text-xs font-semibold px-2.5 py-1 rounded-full">
+                        <?= htmlspecialchars($c["code"]) ?>
+                    </span>
+
+                    <!-- Nom de la classe -->
+                    <div class="w-10 h-10 rounded-md bg-gradient-to-br from-pink-300 via-pink-900 to-rose-950 text-white flex items-center justify-center font-medium text-xs mb-4">
+                        <i class="fa-solid fa-chalkboard-user text-md"></i>
+                    </div>
+
+                    <div class="text-base font-semibold text-pink-900">
+                        <?= htmlspecialchars($c["nom"]) ?>
+                    </div>
+
+                    <!-- Filiere de la classe -->
+
+                    <div class="flex items-center gap-12 text-sm font-semibold text-gray-900 mt-2">
+                        Filière : <?= htmlspecialchars($nomFiliere) ?>
+                    </div>
+
+                    <!-- libelle de la classe -->
+                    <div class="flex items-center gap-12 text-sm font-semibold text-gray-900 mt-2">
+                        Niveau : <?= htmlspecialchars($libelleNiveau) ?>
+                    </div>
+
+                    <div class="flex items-center gap-12 text-sm font-semibold text-gray-600 mt-2">
+                        <span class="text-gray-800 w-4 text-center flex items-center">
+                            Capacité: </span><?= htmlspecialchars($c["capacite"]) ?> étudiants
+
+                    </div>
+
+                </div>
+            <?php endforeach ?>
         </div>
 
     </main>

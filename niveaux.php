@@ -1,60 +1,54 @@
 <?php
 require_once 'datas.php';
 
+if (isset($_POST["ajoutniv"])) {
 
-if (isset($_POST["ajoutetud"])) {
+    $code = trim($_POST["code"]);
+    $libelle = trim($_POST["libelle"]);
 
-    $nom = trim($_POST["nom"]);
-    $prenom = trim($_POST["prenom"]);
-    $email = trim($_POST["email"]);
-
-    $regexnom = "/^[a-zA-Z\sÀ-ÿ-]{2,30}$/u";
-    $regexprenom = "/^[a-zA-Z\sÀ-ÿ-]{2,30}$/u";
-    $regexemail = "/^[a-z0-9._ %+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i";
-
+    $regexcode = "/^[A-Z0-9-]{2,30}$/u";
+    $regexlibelle = "/^[a-zA-Z0-9\sÀ-ÿ-]{2,30}$/u";
     $erreurs = [];
 
-    if (preg_match($regexnom, $nom)) {
-        echo "Nom valide";
+    if (preg_match($regexcode, $code)) {
+
+        foreach ($_SESSION["niveaux"] as $n) {
+            if ($n["code"] == $code) {
+                $erreurs[] = "Ce code de niveau existe déjà.";
+                break;
+            }
+        }
     } else {
-        $erreurs[] = "invalide! veuillez saisir un nom valide";
+        $erreurs[] = "Veuillez saisir un code valide.";
     }
 
-    if (preg_match($regexprenom, $prenom)) {
-        echo "Prenom valide";
+    if (preg_match($regexlibelle, $libelle)) {
+        // Libellé valide
     } else {
-        $erreurs[] = "invalide! veuillez saisir un prenom valide";
-    }
-
-    if (preg_match($regexemail, $email)) {
-        echo "Email valide";
-    } else {
-        $erreurs[] = "invalide! veuillez saisir une email valide";
+        $erreurs[] = "Veuillez saisir un libellé valide.";
     }
 
     if (!empty($erreurs)) {
 
         $_SESSION["erreurs"] = $erreurs;
-
-        header("Location: ajoutetud.php");
-        exit();
     } else {
 
-        $newetudiant = [
-            "id" => count($_SESSION["etudiants"]) + 1,
-            "nom" => $nom,
-            "prenom" => $prenom,
-            "email" => $email,
-
+        $newniveau = [
+            "code" => $code,
+            "libelle" => $libelle
         ];
 
-        $_SESSION["etudiants"][] = $newetudiant;
-
-        header("Location: etud.php");
-        exit();
+        $_SESSION["niveaux"][] = $newniveau;
     }
+
+    header("Location: niveaux.php");
+    exit();
 }
+
+$erreurs = $_SESSION["erreurs"] ?? [];
+unset($_SESSION["erreurs"]);
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -85,16 +79,112 @@ if (isset($_POST["ajoutetud"])) {
                     Liste complète des niveaux
                 </p>
             </div>
+        </div>
 
-            <!-- Bouton Ajout -->
-            <a href="ajoutetud.php">
-                <button class="flex items-center gap-2 bg-gradient-to-br from-pink-600 to-black hover:bg-pink-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-indigo-200 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span class="hidden lg:block">Ajouter un niveaux</span>
+        <!-- Formulaire d'ajout -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-pink-300 mb-8">
+
+            <h3 class="text-base font-semibold text-gray-900 mb-4">
+                <i class="fa-solid fa-plus text-pink-600 mr-2"></i>
+                Ajouter un niveau
+            </h3>
+
+            <?php foreach ($erreurs as $erreur): ?>
+
+                <p class="text-red-600 text-sm mb-2">
+                    <?= htmlspecialchars($erreur) ?>
+                </p>
+
+            <?php endforeach; ?>
+
+            <form action="niveaux.php" method="POST"
+                class="flex flex-col sm:flex-row gap-3">
+
+                <input type="text" name="code" pattern="[A-Z0-9-]{2,30}"
+                    title="Veuillez saisir un code valide."
+                    placeholder="Code du niveau (L1)"
+                    required
+                    class="flex-1 px-4 py-3 rounded-xl border border-pink-300 bg-pink-50 text-gray-900 text-sm outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-500 transition">
+
+                <input type="text" name="libelle" pattern="[a-zA-Z0-9\sÀ-ÿ-]{2,30}"
+                    title="Veuillez saisir un libellé valide."
+                    placeholder="Libellé (LICENCE 1)"
+                    required
+                    class="flex-1 px-4 py-3 rounded-xl border border-pink-300 bg-pink-50 text-gray-900 text-sm outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-500 transition">
+
+                <button type="submit" name="ajoutniv"
+                    class="px-6 py-3 rounded-xl bg-gradient-to-br from-pink-600 to-black text-white text-sm font-semibold shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+
+                    <i class="fa-solid fa-plus mr-2"></i>
+                    Ajouter
+
                 </button>
-            </a>
+
+            </form>
+
+        </div>
+
+        <!-- Liste des niveaux -->
+        <div class="bg-white mb-10 rounded-2xl shadow-sm border border-pink-300 overflow-hidden">
+
+            <div class="p-6 border-b border-pink-200 flex items-center justify-between">
+
+                <div>
+                    <h3 class="text-base font-semibold text-gray-900">
+                        Liste des niveaux
+                    </h3>
+
+                    <p class="text-gray-500 text-sm mt-1">
+                        Les niveaux enregistrés
+                    </p>
+                </div>
+
+                <span class="bg-indigo-50 text-pink-600 text-xs font-semibold px-3 py-1.5 rounded-full">
+                    <?= count($_SESSION["niveaux"]) ?> niveaux
+                </span>
+
+            </div>
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full text-sm text-left">
+
+                    <thead class="bg-pink-50 text-gray-700 uppercase text-xs">
+
+                        <tr>
+                            <th class="px-10 py-4 font-semibold">CODE</th>
+                            <th class="px-10 py-4 font-semibold">LIBELLÉ</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody class="divide-y divide-pink-100">
+
+                        <?php foreach ($_SESSION["niveaux"] as $n): ?>
+
+                            <tr class="hover:bg-pink-50 transition-colors duration-200">
+
+                                <td class="px-10 py-4">
+                                    <span class="bg-indigo-50 text-pink-600 text-xs font-semibold px-3 py-1 rounded-full">
+                                        <?= htmlspecialchars($n["code"]) ?>
+                                    </span>
+                                </td>
+
+                                <td class="px-10 py-4 font-semibold text-gray-900">
+                                    <i class="fa-solid fa-graduation-cap text-pink-600 mr-2"></i>
+                                    <?= htmlspecialchars($n["libelle"]) ?>
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
     </main>
